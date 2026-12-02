@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sero — десктопный мессенджер</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b, #0f172a 60%, #090d16);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+    .banner {
+      height: 84px;
+      background: linear-gradient(120deg, #0ea5e9, #6366f1, #a855f7);
+    }
+    .content {
+      padding: 0 24px 28px;
+      margin-top: -42px;
+    }
+    .ava {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border: 4px solid #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      background-size: cover;
+      background-position: center;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .nick { font-size: 22px; font-weight: 700; color: #fff; }
+    .handle { font-size: 14px; color: #38bdf8; margin-top: 2px; }
+    .bio { font-size: 14px; color: #cbd5e1; margin: 12px 0 18px; line-height: 1.45; }
+    .badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #facc15;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(30, 41, 59, 0.7);
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .hint { font-size: 12px; color: #64748b; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card" id="appCard"></div>
+
+  <script>
+    const DB_ENDPOINTS = [
+      'https://firebaseio.com',
+      'https://firebasedatabase.app'
+    ];
+
+    function getTargetHandle() {
+      const pathClean = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, '');
+      if (pathClean.startsWith('@')) return pathClean.slice(1).toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      const qUser = params.get('u') || '';
+      return qUser.replace(/^@+/, '').toLowerCase();
+    }
+
+    async function fetchFromFirebase(path) {
+      for (let i = 0; i < DB_ENDPOINTS.length; i++) {
+        try {
+          const res = await fetch(DB_ENDPOINTS[i] + path);
+          if (res.ok) {
+            const data = await res.json();
+            if (data !== null) return data;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function renderLanding() {
+      document.getElementById('appCard').innerHTML =
+        '<div class="banner"></div>' +
+        '<div class="content">' +
+          '<div class="ava">S</div>' +
+          '<div class="logo">sero</div>' +
+          '<div class="bio">Быстрый десктопный мессенджер со встроенным ИИ-репетитором, каналами, системой репутации и мини-играми.</div>' +
+          '<a class="btn-primary" href="sero://open">🚀 Открыть приложение sero</a>' +
+          '<div class="hint">Поделитесь ссылкой вида <b>sero-chat-b983e.web.app/@username</b>, чтобы открыть профиль</div>' +
+        '</div>';
+    }
+
+    async function renderEntityCard(handle) {
+      const deepLink = 'sero://@' + handle;
+      document.title = '@' + handle + ' — sero';
+
+      let title = '@' + handle;
+      let subtitle = '@' + handle;
+      let bio = 'Пользователь или канал мессенджера sero';
+      let avaHtml = handle.charAt(0).toUpperCase();
+      let avaStyle = '';
+      let badgeText = '💎 Профиль в sero';
+
+      const user = await fetchFromFirebase('/users/' + encodeURIComponent(handle) + '.json');
+      if (user) {
+        title = user.nick || title;
+        bio = user.bio || 'Пользователь мессенджера sero';
+        if (user.isImg && user.ava) {
+          avaHtml = '';
+          avaStyle = 'background-image:url(' + user.ava + ');';
+        } else if (user.ava) {
+          avaHtml = user.ava;
+        }
+        const votes = user.votes ? Object.values(user.votes) : [];
+        if (votes.length > 0) {
+          const sum = votes.reduce(function(a, v) { return a + (Number(v.score) || 5); }, 0);
+          badgeText = '★ ' + (sum / votes.length).toFixed(1) + ' (' + votes.length + ' отзывов)';
+        }
+      } else {
+        const channels = await fetchFromFirebase('/channels.json');
+        if (channels) {
+          const ch = Object.values(channels).find(function(c) {
+            return c && String(c.username || '').toLowerCase() === handle;
+          });
+          if (ch) {
+            title = ch.title + (ch.verified ? ' ✅' : '');
+            bio = ch.desc || 'Официальный канал в sero';
+            avaHtml = '📢';
+            badgeText = '📢 Канал в sero';
+          }
+        }
+      }
+
+      document.getElementById('appCard').innerHTML =
+        '<div class="banner"></div>' +
+        '<div class="content">' +
+          '<div class="ava" style="' + avaStyle + '">' + avaHtml + '</div>' +
+          '<div class="badge">' + badgeText + '</div>' +
+          '<div class="nick">' + title + '</div>' +
+          '<div class="handle">' + subtitle + '</div>' +
+          '<div class="bio">' + bio + '</div>' +
+          '<a class="btn-primary" href="' + deepLink + '">💬 Открыть в sero</a>' +
+          '<a class="btn-secondary" href="/">О мессенджере sero</a>' +
+          '<div class="hint">Если мессенджер запущен на ПК, он откроется автоматически</div>' +
+        '</div>';
+
+      setTimeout(function() {
+        window.location.href = deepLink;
+      }, 450);
+    }
+
+    const target = getTargetHandle();
+    if (target) {
+      renderEntityCard(target);
+    } else {
+      renderLanding();
+    }
+  </script>
+</body>
+</html>

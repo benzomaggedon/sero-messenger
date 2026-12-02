@@ -1,0 +1,32 @@
+{
+  "name": "sero",
+  "version": "1.0.0",
+  "description": "sero desktop messenger",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.sero.messenger",
+    "productName": "sero",
+    "files": [
+      "**/*",
+      "!site/**",
+      "!firebase.json",
+      "!.firebaserc"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  }
+}

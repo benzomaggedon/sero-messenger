@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>sero — мессенджер</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <div id="authScreen" class="auth-box">
+    <div class="logo-big">sero</div>
+    <p class="subtitle">Создай свой профиль в sero</p>
+    <label class="photo-upload" id="avaPreview">📷 Фото<input type="file" id="avaInput" accept="image/*" hidden onchange="loadAvatar(event)"></label>
+    <input type="text" id="nickInput" class="auth-input" placeholder="Отображаемое имя (Ник)">
+    <input type="text" id="userInput" class="auth-input" placeholder="@username (латиница и цифры)">
+    <button class="start-btn" onclick="enterApp()">Войти в sero</button>
+  </div>
+
+  <div id="mainApp" class="app" style="display:none;">
+    <div class="sidebar">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div class="logo">sero</div>
+        <button class="new-ch-btn" onclick="openCreateChannel()">+ Канал</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="globalSearch" class="search-input" placeholder="🔍 Поиск @username или канала..." oninput="handleSearch(this.value)">
+        <div id="searchResults" class="search-results" style="display:none;"></div>
+      </div>
+
+      <div class="chat-list">
+        <div class="chat-item active" id="tabAI" onclick="switchRoom('ai')">
+          <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">🤖</div>
+          <div><b>sero AI</b><br><small style="color:#94a3b8;">Личный чат с ИИ и игры</small></div>
+        </div>
+        <div id="dmsContainer"></div>
+        <div id="channelsContainer"></div>
+        <button id="rejoinNewsBtn" class="rejoin-btn" style="display:none; margin-top:6px;" onclick="toggleOfficialSub(true)">+ Вернуть канал Sero</button>
+      </div>
+
+      <div class="my-profile bottom-profile" onclick="openMySettings()">
+        <div class="avatar" id="myAva">С</div>
+        <div style="flex:1; min-width:0;">
+          <div id="myNick" style="font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Игрок</div>
+          <div id="myUserLabel" style="font-size:12.5px; color:#38bdf8;">@user</div>
+        </div>
+        <button class="logout-btn" onclick="event.stopPropagation(); logoutProfile()" title="Выйти">🚪</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="header">
+        <div id="roomHeaderInfo" onclick="onHeaderClick()">
+          <b id="roomTitle" style="font-size:18px;">🤖 sero AI</b><br>
+          <small id="roomSub" style="color:#94a3b8;">Персональный чат с ИИ-ассистентом</small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="channelSettingsBtn" class="header-btn" style="display:none;" onclick="openChannelSettings()">⚙ Настройки</button>
+          <button id="leaveChannelBtn" class="leave-btn" style="display:none;" onclick="leaveCurrentChannel()">Выйти</button>
+        </div>
+      </div>
+
+      <div class="player-wrap" id="playerWrap">
+        <div class="player-bar">
+          <div class="player-main" onclick="togglePlaylist()">
+            <span>🎵</span>
+            <span id="trackTitle">sero Synthwave Vibe</span>
+            <span id="trackTime" style="color:#94a3b8; font-weight:normal;">00:00 / 01:30</span>
+            <span>▼</span>
+          </div>
+          <div class="player-controls">
+            <button class="ctrl-btn" id="loopBtn" onclick="toggleLoop()" title="Повтор">🔁</button>
+            <button class="play-btn" id="playBtn" onclick="togglePlay()">▶ Играть</button>
+          </div>
+        </div>
+        <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" oninput="seekAudio(this.value)">
+        <div class="playlist-modal" id="playlistModal">
+          <div class="pl-header">
+            <b>Ваш плейлист (перетащи ☰ для порядка)</b>
+            <label class="upload-mp3">+ Добавить MP3<input type="file" accept="audio/*" hidden onchange="uploadMP3(event)"></label>
+          </div>
+          <div class="pl-list" id="playlistItems"></div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="drawer" id="stickerDrawer">
+        <div class="stickers-grid">
+          <span onclick="sendSticker('🔥')">🔥</span>
+          <span onclick="sendSticker('😎')">😎</span>
+          <span onclick="sendSticker('🚀')">🚀</span>
+          <span onclick="sendSticker('🃏')">🃏</span>
+          <span onclick="sendSticker('♟')">♟</span>
+        </div>
+      </div>
+
+      <div class="drawer" id="inviteDrawer">
+        <div class="invite-setup">
+          <span style="font-size:14px;"><b>Выбрать игру:</b></span>
+          <select id="gameSelect" class="sero-select"><option value="chess">♟ Шахматы</option><option value="durak">🃏 Дурак</option></select>
+          <button class="accept-btn" onclick="sendGameInvite()">Отправить</button>
+        </div>
+      </div>
+
+      <div id="readOnlyBar" class="readonly-bar" style="display:none;">📢 Только владелец канала может публиковать сюда посты</div>
+
+                 <div class="input-area" id="inputArea">
+        <button class="icon-btn" id="btnSticker" onclick="toggleDrawer('stickerDrawer')">😊</button>
+        <button class="icon-btn" id="btnGame" onclick="toggleDrawer('inviteDrawer')">🎮</button>
+        <label class="icon-btn" style="display:flex; align-items:center; justify-content:center;" title="Отправить фото или файл до 15 ГБ">📎<input type="file" id="mediaUploadInput" hidden onchange="sendImageFile(event)"></label>
+        <input type="text" id="msgInput" class="msg-input" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendMsg()">
+        <button class="icon-btn" id="micBtn" onclick="toggleVoiceRecord()">🎤</button>
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+
+  <div class="game-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="game-window" id="modalBody" style="width:460px; max-width:94vw; text-align:left;"></div>
+  </div>
+
+  <div class="game-overlay" id="gameOverlay">
+    <div class="game-window" id="chessBox" style="display:none;">
+      <div class="gw-header"><b>♟ Шахматы</b><button class="close-btn" onclick="closeGame()">✕ Закрыть</button></div>
+      <div style="margin-bottom:10px; color:#38bdf8;" id="chessStatus">Ход белых</div>
+      <div class="chess-board" id="chessBoard"></div>
+    </div>
+    <div class="game-window" id="durakBox" style="display:none;">
+      <div class="gw-header"><b>🃏 Дурак</b><button class="close-btn" onclick="closeGame()">✕ Закрыть</button></div>
+      <div class="durak-info"><span>Колода: <b id="deckCount">24</b></span><span>Козырь: <b id="trumpCard">♠А</b></span><span>У соперника: <b id="botCount">6</b></span></div>
+      <div style="margin:8px 0; color:#38bdf8;" id="durakStatus">Твой ход!</div>
+      <div class="table-box" id="durakTable"></div>
+      <div class="hand" id="playerHand"></div>
+      <div style="margin-top:12px;"><button class="accept-btn" id="durakActionBtn" onclick="durakAction()">Бито</button></div>
+    </div>
+  </div>
+
+  <script src="firebase-app.js"></script>
+  <script src="firebase-database.js"></script>
+  <script src="player.js"></script>
+  <script src="games.js"></script>
+  <script src="media.js"></script>
+  <script src="search.js"></script>
+  <script src="social.js"></script>
+  <script src="ai.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
