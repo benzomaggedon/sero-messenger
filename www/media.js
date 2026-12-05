@@ -299,7 +299,7 @@ async function toggleVoiceRecord() {
         btn.textContent = '⏹';
       }
     } catch (err) {
-      alert('Нет доступа к микрофону! Проверь разрешения Windows.');
+      alert('Нет доступа к микрофону! Проверь разрешения приложения в настройках.');
     }
   } else {
     mediaRecorder.stop();

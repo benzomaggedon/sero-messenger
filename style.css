@@ -1542,3 +1542,110 @@ body.theme-emerald,body.theme-emerald .sidebar,body.theme-emerald .main,body.the
 img.emoji{height:1.15em;width:1.15em;margin:0 .05em;vertical-align:-0.2em;pointer-events:none}.sero-dm-row{position:relative!important;overflow:visible!important}.sero-dm-row>.sero-dc-toolbar{top:-10px!important;left:46px!important;right:auto!important;z-index:60!important}.sero-dm-row.me>.sero-dc-toolbar{left:auto!important;right:46px!important}.sero-dm-row:hover>.sero-dc-toolbar,.sero-dm-row>.sero-dc-toolbar.open{display:flex!important}
 
 .sero-emoji-pop{width:440px!important;height:440px!important}.sero-active-react{font-size:16px!important;padding:4px 9px!important;border-radius:12px!important;display:inline-flex!important;align-items:center;gap:4px}
+
+/* SERO_MOBILE_FIX */
+.mobile-back-btn{display:none;background:rgba(255,255,255,0.08);border:none;color:#fff;font-size:18px;padding:6px 11px;border-radius:8px;margin-right:10px;cursor:pointer;flex-shrink:0;}
+@media (max-width: 768px){
+  body,html{overflow-x:hidden;width:100%;max-width:100vw;}
+  #mainApp.app{display:block;width:100vw;height:100dvh;overflow:hidden;position:relative;}
+  #mainApp:not([style*="display: none"]) .sidebar{width:100%!important;max-width:100%!important;height:100dvh!important;border-right:none!important;display:flex!important;}
+  #mainApp .chat-area{display:none!important;width:100%!important;max-width:100%!important;height:100dvh!important;}
+  #mainApp.mobile-chat-open .sidebar{display:none!important;}
+  #mainApp.mobile-chat-open .chat-area{display:flex!important;}
+  .mobile-back-btn{display:inline-flex;align-items:center;justify-content:center;}
+  .header{padding:10px 12px!important;}
+  #playerWrap{flex-wrap:wrap;padding:8px 12px!important;gap:6px!important;}
+  #playerWrap #seekBar{max-width:100%!important;width:100%!important;order:3;}
+  .modal-content,.auth-box{width:92vw!important;max-width:92vw!important;padding:18px!important;}
+}
+
+
+
+
+/* SERO_MOBILE_V2 */
+@media (max-width: 768px){
+  *{touch-action:manipulation;}
+  .header{flex-wrap:wrap!important;gap:6px!important;padding:8px 10px!important;}
+  #roomHeaderInfo{flex:1;min-width:120px;overflow:hidden;}
+  #roomTitle,#roomSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .header button{font-size:11px!important;padding:5px 8px!important;white-space:nowrap!important;height:auto!important;}
+  #modalOverlay{padding:8px!important;align-items:center!important;justify-content:center!important;}
+  #modalBody,.modal-content{width:95vw!important;max-width:95vw!important;max-height:88dvh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:14px!important;box-sizing:border-box!important;margin:0 auto!important;}
+  #modalBody *{box-sizing:border-box!important;max-width:100%!important;}
+  #modalBody div[style*="flex"]{flex-wrap:wrap!important;gap:6px!important;}
+  #modalBody div[style*="42vh"]{max-height:none!important;overflow:visible!important;}
+  #modalBody input,#modalBody select{min-width:0!important;flex:1 1 120px!important;}
+  #modalBody button{white-space:normal!important;height:auto!important;}
+  [data-msg-key]{position:relative!important;}
+  [data-msg-key].mob-active .sero-dc-toolbar,.sero-post.mob-active .sero-dc-toolbar{display:flex!important;opacity:1!important;pointer-events:auto!important;visibility:visible!important;position:absolute!important;top:-34px!important;right:8px!important;z-index:99!important;background:#1e1f22!important;padding:3px 6px!important;border-radius:8px!important;box-shadow:0 4px 12px rgba(0,0,0,0.5)!important;}
+  .sero-swipe-ind{position:fixed;right:16px;background:#5865f2;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,0.45);pointer-events:none;z-index:9999;}
+  .input-area{gap:4px!important;padding:6px 8px!important;width:100%!important;box-sizing:border-box!important;}
+  #msgInput.msg-input{min-width:0!important;width:auto!important;flex:1 1 auto!important;padding:8px 10px!important;font-size:14px!important;}
+  .input-area .icon-btn,.input-area .send-btn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;flex-shrink:0!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+}
+
+/* SERO_DESKTOP_WIDE */
+@media (min-width: 769px){
+  body{margin:0!important;padding:0!important;overflow:hidden!important;}
+  #mainApp.app{width:100vw!important;max-width:100vw!important;height:100vh!important;max-height:100vh!important;margin:0!important;border-radius:0!important;border:none!important;}
+  #mainApp .sidebar{width:350px!important;min-width:330px!important;max-width:400px!important;}
+  #mainApp .chat-area{flex:1 1 auto!important;width:auto!important;max-width:none!important;}
+  .msg,.message,[data-msg-key]{max-width:82%!important;}
+  .sero-post{max-width:1120px!important;width:95%!important;}
+  #modalBody,.modal-content{max-width:760px!important;width:90%!important;}
+}
+
+
+/* SERO_HIDE_OWN_AVATAR */
+.sero-dm-row.me img,.sero-dm-row.me div[style*="50%"]{display:none!important;}
+.sero-dm-row.me .msg img,.sero-dm-row.me .msg div[style*="50%"],.sero-dm-row.me .sero-dc-toolbar div{display:revert!important;}
+@media (min-width: 769px){
+  #mainApp .sidebar{position:relative!important;max-width:none!important;min-width:240px!important;}
+  #seroSidebarResizer{position:absolute;top:0;right:0;width:5px;height:100%;cursor:ew-resize;z-index:200;background:transparent;transition:background 0.15s;}
+  #seroSidebarResizer:hover,#seroSidebarResizer.dragging{background:#38bdf8;}
+}
+
+/* SERO_RESIZER_FIX */
+@media (min-width: 769px){
+  #mainApp{position:relative!important;}
+  #seroSidebarResizer{position:fixed!important;top:0!important;width:8px!important;height:100vh!important;cursor:col-resize!important;z-index:9999!important;background:transparent;transition:background 0.15s;}
+  #seroSidebarResizer:hover,#seroSidebarResizer.dragging{background:#38bdf8!important;}
+}
+
+
+/* SERO_ALIGN_OWN_RIGHT */
+.sero-dm-row.me{width:100%!important;max-width:100%!important;display:flex!important;justify-content:flex-end!important;margin-left:auto!important;padding-right:12px!important;box-sizing:border-box!important;}
+.sero-dm-row.me .msg{margin-left:auto!important;margin-right:0!important;max-width:75%!important;}
+
+/* SERO_VOICE_CALLS */
+button[onclick*="Together"],#listenTogetherBtn{display:none!important;}
+#seroVoiceCallBtn{background:rgba(35,165,90,0.18);border:1px solid rgba(35,165,90,0.5);color:#23a55a;padding:6px 12px;border-radius:10px;font-weight:600;font-size:12px;cursor:pointer;display:none;align-items:center;gap:6px;transition:0.15s;}
+#seroVoiceCallBtn:hover{background:rgba(35,165,90,0.3);}
+#seroIncomingCall{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:100000;background:#111214;border:1px solid #23a55a;border-radius:16px;padding:14px 20px;box-shadow:0 12px 36px rgba(0,0,0,0.65);display:flex;align-items:center;gap:14px;color:#fff;font-family:sans-serif;animation:seroPop 0.25s ease;}
+@keyframes seroPop{from{opacity:0;transform:translate(-50%,-15px);}to{opacity:1;transform:translate(-50%,0);}}
+#seroCallOverlay{position:relative;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,0.08);padding:14px;display:none;flex-direction:column;gap:12px;z-index:40;}
+#seroCallOverlay.active{display:flex;}
+.sero-call-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;}
+.sero-call-card{position:relative;width:240px;height:145px;background:#1e1f22;border-radius:14px;border:2px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:border-color 0.15s,box-shadow 0.15s;}
+.sero-call-card.speaking{border-color:#23a55a;box-shadow:0 0 14px rgba(35,165,90,0.45);}
+.sero-call-card.wide{width:min(760px,95%);height:380px;}
+.sero-call-card video{width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer;}
+.sero-call-name{position:absolute;bottom:8px;left:10px;background:rgba(0,0,0,0.65);color:#fff;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;pointer-events:none;}
+.sero-call-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.sero-cbtn{width:42px;height:42px;border-radius:50%;border:none;background:#2b2d31;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:0.15s;}
+.sero-cbtn:hover{background:#383a40;}
+.sero-cbtn.active{background:#5865f2;}
+.sero-cbtn.muted{background:#da373c;}
+.sero-cbtn.hangup{background:#da373c;width:54px;border-radius:21px;}
+.sero-cbtn.hangup:hover{background:#a12828;}
+
+/* SERO_CALLS_V2 */
+.sero-call-card video::-webkit-media-controls{display:none!important;}
+.sero-call-av{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#5865f2;color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,0.4);}
+#seroSourceModal{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100005;display:flex;align-items:center;justify-content:center;padding:16px;}
+.sero-src-box{background:#1e1f22;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:18px;width:min(760px,95vw);max-height:82vh;overflow-y:auto;color:#fff;}
+.sero-src-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px;}
+.sero-src-item{background:#2b2d31;border:2px solid transparent;border-radius:10px;padding:8px;cursor:pointer;text-align:center;transition:0.15s;}
+.sero-src-item:hover{border-color:#5865f2;background:#35373c;}
+.sero-src-item img{width:100%;height:110px;object-fit:cover;border-radius:6px;background:#000;}
+.sero-src-item div{font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog, session, desktopCapturer } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -46,7 +46,7 @@ function createWindow() {
   Menu.setApplicationMenu(null);
 
   win = new BrowserWindow({
-    width: 1320,
+    width: 1360,
     height: 860,
     title: 'sero',
     autoHideMenuBar: true,
@@ -78,7 +78,20 @@ function createWindow() {
     }
   });
 
-  win.webContents.session.clearCache().finally(function(){ win.loadURL("https://sero-chat-b983e.web.app").catch(function(){ win.loadFile("index.html"); }); });
+  win.webContents.session.clearCache().finally(function(){ win.maximize(); 
+  
+ipcMain.handle('sero-get-sources', async function(){
+  const srcs=await desktopCapturer.getSources({types:['screen','window'], thumbnailSize:{width:320,height:180}});
+  return srcs.map(function(s){ return {id:s.id, name:s.name, thumb:s.thumbnail.toDataURL()}; });
+});
+ipcMain.on('sero-pick-source', function(e, id){ global._seroPickedSourceId=id; });
+  session.defaultSession.setDisplayMediaRequestHandler(function(req, cb){
+    desktopCapturer.getSources({ types: ['screen', 'window'] }).then(function(sources){
+      if(sources.length) cb({ video: (sources.find(function(x){return x.id===global._seroPickedSourceId;}) || sources[0]), audio: 'loopback' });
+      else cb({});
+    }).catch(function(){ cb({}); });
+  });
+  win.loadURL("https://sero-chat-b983e.web.app").catch(function(){ win.loadFile("index.html"); }); });
 
   if (!app.isPackaged) {
     fs.watch(__dirname, { recursive: false }, (eventType, filename) => {
