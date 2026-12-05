@@ -23,7 +23,12 @@ public class MainActivity extends BridgeActivity {
                 this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
                     @Override
                     public void onPermissionRequest(final PermissionRequest request) {
-                        runOnUiThread(() -> request.grant(request.getResources()));
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                request.grant(request.getResources());
+                            }
+                        });
                     }
                 });
             }
