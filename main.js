@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, dialog, session, desktopCapturer } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, nativeImage, Menu, dialog, session, desktopCapturer } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -91,6 +91,25 @@ ipcMain.on('sero-pick-source', function(e, id){ global._seroPickedSourceId=id; }
       else cb({});
     }).catch(function(){ cb({}); });
   });
+  
+let tray = null;
+let isQuitting = false;
+app.on('before-quit', function(){ isQuitting = true; });
+function createTray(){
+  if(tray) return;
+  var icPath = path.join(__dirname, '');
+  var img = fs.existsSync(icPath) ? nativeImage.createFromPath(icPath) : nativeImage.createEmpty();
+  tray = new Tray(img);
+  tray.setToolTip('sero - мессенджер');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Открыть sero', click: function(){ if(win){ win.show(); win.focus(); } } },
+    { type: 'separator' },
+    { label: 'Выйти полностью', click: function(){ isQuitting = true; app.quit(); } }
+  ]));
+  tray.on('click', function(){ if(win){ if(win.isVisible()){ win.focus(); } else { win.show(); } } });
+}
+  createTray();
+  win.on('close', function(e){ if(!isQuitting){ e.preventDefault(); win.hide(); } });
   win.loadURL("https://sero-chat-b983e.web.app").catch(function(){ win.loadFile("index.html"); }); });
 
   if (!app.isPackaged) {

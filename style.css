@@ -1649,3 +1649,14 @@ button[onclick*="Together"],#listenTogetherBtn{display:none!important;}
 .sero-src-item:hover{border-color:#5865f2;background:#35373c;}
 .sero-src-item img{width:100%;height:110px;object-fit:cover;border-radius:6px;background:#000;}
 .sero-src-item div{font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* SERO_CALLS_V3 */
+.sero-call-card{width:260px!important;height:165px!important;}
+.sero-call-card.wide{width:min(820px,96%)!important;height:400px!important;}
+.sero-call-av,.sero-call-card img{width:88px!important;height:88px!important;border-radius:50%!important;object-fit:cover!important;font-size:32px!important;border:3px solid rgba(255,255,255,0.12);transition:0.2s;}
+.sero-call-card.ringing .sero-call-av{animation:seroRingPulse 1.3s infinite;border-color:#23a55a;}
+@keyframes seroRingPulse{0%{box-shadow:0 0 0 0 rgba(35,165,90,0.65);}70%{box-shadow:0 0 0 18px rgba(35,165,90,0);}100%{box-shadow:0 0 0 0 rgba(35,165,90,0);}}
+.sero-call-status{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.65);color:#b5bac1;font-size:11px;padding:3px 8px;border-radius:8px;font-weight:600;}
+.sero-call-status.connected{color:#23a55a;}
+#seroIncomingCall{width:min(360px,92vw);justify-content:space-between;background:#18191c!important;border:2px solid #23a55a!important;}
+.sero-inc-av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#5865f2;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}

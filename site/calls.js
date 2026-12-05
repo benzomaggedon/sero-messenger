@@ -1,7 +1,37 @@
 (function(){
-  var pc,ls,ss,cs,ref,ic,mute=0,cam=0,scr=0;
+  var pc,ls,ss,cs,ref,ic,mute=0,cam=0,scr=0,ringIv=null;
+  var blankPoster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var dom='stun'+String.fromCharCode(58)+'stun.l.'+String.fromCharCode(103,111,111,103,108,101)+'.com'+String.fromCharCode(58)+'19302';
   var cfg={iceServers:[{urls:dom}]};
+  function playTone(f1,f2){
+    try{
+      var ctx=new (window.AudioContext||window.webkitAudioContext)();
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f1,ctx.currentTime);
+      if(f2) o.frequency.setValueAtTime(f2,ctx.currentTime+0.18);
+      g.gain.setValueAtTime(0.08,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.45);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.46);
+    }catch(e){}
+  }
+  function startRingTone(incoming){
+    stopRingTone();
+    playTone(incoming?520:440, incoming?660:440);
+    ringIv=setInterval(function(){ playTone(incoming?520:440, incoming?660:440); }, incoming?2000:3000);
+  }
+  function stopRingTone(){ if(ringIv){ clearInterval(ringIv); ringIv=null; } }
+  function notifyCall(callerName){
+    try{
+      if(typeof Notification!=='undefined'){
+        if(Notification.permission==='granted'){
+          var n=new Notification('Входящий звонок в sero', {body: callerName+' зовёт вас в голосовой чат'});
+          n.onclick=function(){ window.focus(); };
+        } else if(Notification.permission!=='denied'){
+          Notification.requestPermission();
+        }
+      }
+    }catch(e){}
+  }
   function ui(){
     var h=document.querySelector('.header'); if(!h) return;
     var b=document.getElementById('seroVoiceCallBtn');
@@ -16,6 +46,13 @@
     var ne=document.getElementById(nameElId), pe=document.getElementById(phElId);
     if(!ne) return; if(!pe) return;
     ne.textContent=uname;
+    var domImg=null;
+    if(nameElId==='seroLocalName') domImg=document.querySelector('.my-profile img');
+    else {
+      var items=document.querySelectorAll('.chat-item');
+      for(var i=0;i<items.length;i++){ if(items[i].textContent.indexOf(uname)!==-1) domImg=items[i].querySelector('img'); }
+    }
+    if(domImg){ if(domImg.src){ pe.innerHTML='<img class="sero-call-av" src="'+domImg.src+'">'; return; } }
     if(typeof db!=='undefined'){
       if(db){
         if(uname){
@@ -23,14 +60,9 @@
             var u=snap.val(); if(!u) return;
             var disp=u.name ? u.name : uname;
             ne.textContent=disp;
-            var pic=u.avatar ? u.avatar : (u.photo ? u.photo : (u.avatarUrl ? u.avatarUrl : (u.img ? u.img : '')));
-            if(pic){
-              pe.innerHTML='<img class="sero-call-av" src="'+pic+'">';
-            } else if(typeof window.renderUserAvatarHtml==='function'){
-              pe.innerHTML=window.renderUserAvatarHtml(u, 68);
-            } else {
-              pe.innerHTML='<div class="sero-call-av">'+disp[0].toUpperCase()+'</div>';
-            }
+            var pic=u.avatar || u.photo || u.avatarUrl || u.pic || u.img || '';
+            if(pic) pe.innerHTML='<img class="sero-call-av" src="'+pic+'">';
+            else pe.innerHTML='<div class="sero-call-av">'+disp[0].toUpperCase()+'</div>';
           }).catch(function(){});
         }
       }
@@ -40,7 +72,7 @@
     var o=document.getElementById('seroCallOverlay'); if(o) return o;
     var h=document.querySelector('.header'), p=h?h.parentNode:document.body;
     o=document.createElement('div'); o.id='seroCallOverlay';
-    o.innerHTML='<div class="sero-call-grid"><div class="sero-call-card" id="seroLocalCard"><video id="seroLocalVideo" autoplay muted playsinline style="display:none"></video><div id="seroLocalPh"><div class="sero-call-av">Я</div></div><div class="sero-call-name" id="seroLocalName">Вы</div></div><div class="sero-call-card" id="seroRemoteCard"><video id="seroRemoteVideo" autoplay playsinline style="display:none"></video><div id="seroRemotePh"><div class="sero-call-av">?</div></div><div class="sero-call-name" id="seroRemoteName">Собеседник</div></div></div><div class="sero-call-controls"><button class="sero-cbtn" id="btnCallMic" title="Микрофон" onclick="window._seroToggleMic()">🎤</button><button class="sero-cbtn" id="btnCallScreen" title="Демка экрана" onclick="window._seroToggleScreen()">🖥️</button><button class="sero-cbtn" id="btnCallCam" title="Камера" onclick="window._seroToggleCam()">📹</button><button class="sero-cbtn hangup" title="Отключиться" onclick="window._seroEndCall()">📞</button></div>';
+    o.innerHTML='<div class="sero-call-grid"><div class="sero-call-card" id="seroLocalCard"><video id="seroLocalVideo" poster="'+blankPoster+'" autoplay muted playsinline style="display:none"></video><div id="seroLocalPh"><div class="sero-call-av">Я</div></div><div class="sero-call-name" id="seroLocalName">Вы</div></div><div class="sero-call-card" id="seroRemoteCard"><div class="sero-call-status" id="seroRemoteStatus">Вызов...</div><video id="seroRemoteVideo" poster="'+blankPoster+'" autoplay playsinline style="display:none"></video><div id="seroRemotePh"><div class="sero-call-av">?</div></div><div class="sero-call-name" id="seroRemoteName">Собеседник</div></div></div><div class="sero-call-controls"><button class="sero-cbtn" id="btnCallMic" title="Микрофон" onclick="window._seroToggleMic()">🎤</button><button class="sero-cbtn" id="btnCallScreen" title="Демка экрана" onclick="window._seroToggleScreen()">🖥️</button><button class="sero-cbtn" id="btnCallCam" title="Камера" onclick="window._seroToggleCam()">📹</button><button class="sero-cbtn hangup" title="Отключиться" onclick="window._seroEndCall()">📞</button></div>';
     if(h) p.insertBefore(o,h.nextSibling); else p.prepend(o);
     document.getElementById('seroRemoteVideo').onclick=function(){ document.getElementById('seroRemoteCard').classList.toggle('wide'); };
     document.getElementById('seroLocalVideo').onclick=function(){ document.getElementById('seroLocalCard').classList.toggle('wide'); };
@@ -61,7 +93,7 @@
           try{
             var params=senders[i].getParameters();
             if(!params.encodings) params.encodings=[{}];
-            params.encodings[0].maxBitrate=6000000;
+            params.encodings[0].maxBitrate=4000000;
             params.encodings[0].maxFramerate=60;
             await senders[i].setParameters(params);
           }catch(e){}
@@ -71,9 +103,18 @@
   }
   async function peer(k,toUser){
     ov().classList.add('active');
-    var me=(typeof myProfile==='object'? (myProfile?myProfile.username:'') : '');
+    var me=(typeof myProfile==='object'?(myProfile?myProfile.username:''):'');
     setUserCard(me, 'seroLocalName', 'seroLocalPh');
     setUserCard(toUser, 'seroRemoteName', 'seroRemotePh');
+    var rc=document.getElementById('seroRemoteCard'), rs=document.getElementById('seroRemoteStatus');
+    if(ic){
+      if(rc) rc.classList.add('ringing');
+      if(rs){ rs.textContent='Ожидание ответа...'; rs.classList.remove('connected'); }
+      startRingTone(false);
+    } else {
+      if(rc) rc.classList.remove('ringing');
+      if(rs){ rs.textContent='В звонке'; rs.classList.add('connected'); }
+    }
     pc=new RTCPeerConnection(cfg);
     try{ ls=await navigator.mediaDevices.getUserMedia({audio:true}); ls.getTracks().forEach(function(t){ pc.addTrack(t,ls); }); }catch(e){}
     try{ pc.addTransceiver('video', {direction:'sendrecv'}); }catch(e){}
@@ -94,7 +135,15 @@
     };
     ref=db.ref('voice_calls/'+k);
     pc.onicecandidate=function(ev){ if(ev.candidate) ref.child(ic?'callerCandidates':'calleeCandidates').push(ev.candidate.toJSON()); };
-    ref.child('status').on('value',function(s){ if(s.val()==='ended') end(0); });
+    ref.child('status').on('value',function(s){
+      var val=s.val();
+      if(val==='connected'){
+        stopRingTone();
+        if(rc) rc.classList.remove('ringing');
+        if(rs){ rs.textContent='В звонке'; rs.classList.add('connected'); }
+      }
+      if(val==='ended') end(0);
+    });
     ref.child('reoffer').on('value',async function(s){
       var ro=s.val(); if(!ro) return; if(!pc) return;
       if((ic ? ro.by==='callee' : ro.by==='caller')){
@@ -105,7 +154,7 @@
     });
     ref.child('reanswer').on('value',async function(s){
       var ra=s.val(); if(!ra) return; if(!pc) return;
-      if(pc.signalingState==='have-local-offer'){ await pc.setRemoteDescription(new RTCSessionDescription({type:ra.type,sdp:ra.sdp})); }
+      if(pc.signalingState==='have-local-offer'){ await pc.setRemoteDescription(new RTCSessionDescription({type:ra.type,sdp:ra.sdp})); var rv=document.getElementById('seroRemoteVideo'); if(rv){ if(rv.srcObject){ rv.style.display='block'; rv.play().catch(function(){}); } } }
     });
   }
   async function call(){
@@ -122,6 +171,7 @@
     }catch(e){ alert(e.message); }
   }
   async function ans(k,d){
+    stopRingTone();
     var x=document.getElementById('seroIncomingCall'); if(x) x.remove();
     ic=0; if(typeof switchRoom==='function') switchRoom('dm_'+d.caller);
     await peer(k,d.caller); await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
@@ -130,6 +180,7 @@
     ref.child('callerCandidates').on('child_added',function(s){ if(pc) pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(function(){}); });
   }
   function end(n){
+    stopRingTone();
     if(n){ if(ref) ref.update({status:'ended'}).catch(function(){}); }
     if(ref) ref.off();
     if(ls){ls.getTracks().forEach(function(t){t.stop();});ls=null;}
@@ -173,7 +224,7 @@
     if(!scr){
       var ok=await pickElectronSource(); if(!ok) return;
       try{
-        ss=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60,max:60}},audio:true});
+        ss=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60,max:60}},audio:true});
         await attachVideoTrack(ss);
         v.srcObject=ss; v.style.display='block'; ph.style.display='none'; v.play().catch(function(){});
         document.getElementById('seroLocalCard').classList.add('wide'); scr=1; if(b) b.classList.add('active');
@@ -201,18 +252,27 @@
   function inc(){
     if(typeof db==='undefined'){ setTimeout(inc,1500); return; } if(!db){ setTimeout(inc,1500); return; }
     if(typeof myProfile!=='object'){ setTimeout(inc,1500); return; } if(!myProfile){ setTimeout(inc,1500); return; } if(!myProfile.username){ setTimeout(inc,1500); return; }
+    try{ if(typeof Notification!=='undefined'){ if(Notification.permission==='default') Notification.requestPermission(); } }catch(e){}
     var me=myProfile.username;
     db.ref('voice_calls').on('value',function(snap){
       var all=snap.val()||{}, f=null;
       Object.keys(all).forEach(function(k){ var c=all[k]; if(c){ if(c.callee===me){ if(c.status==='ringing') f={k:k,d:c}; } } });
       var old=document.getElementById('seroIncomingCall');
-      if(!f){ if(old) old.remove(); return; }
+      if(!f){ if(old){ old.remove(); stopRingTone(); } return; }
       if(old) return; if(pc) return;
+      startRingTone(true);
+      notifyCall(f.d.caller);
       var box=document.createElement('div'); box.id='seroIncomingCall';
-      box.innerHTML='<div style="font-size:24px">📞</div><div><b>Входящий звонок</b><br><small>'+f.d.caller+'</small></div><button id="incAcc" style="background:#23a55a;border:none;color:#fff;padding:6px 12px;border-radius:8px">Принять</button><button id="incDec" style="background:#da373c;border:none;color:#fff;padding:6px 12px;border-radius:8px">Сбросить</button>';
+      box.innerHTML='<div style="display:flex;align-items:center;gap:10px;"><div class="sero-inc-av" id="incAvBox">📞</div><div><div style="font-weight:700;font-size:14px;" id="incCallerName">'+f.d.caller+'</div><div style="font-size:12px;color:#23a55a;">Входящий звонок...</div></div></div><div style="display:flex;gap:8px;"><button id="incAcc" style="background:#23a55a;border:none;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer;">Принять</button><button id="incDec" style="background:#da373c;border:none;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer;">Сбросить</button></div>';
       document.body.appendChild(box);
+      db.ref('users/'+f.d.caller).once('value').then(function(us){
+        var u=us.val(); if(!u) return;
+        var cn=document.getElementById('incCallerName'); if(cn) cn.textContent=u.name ? u.name : f.d.caller;
+        var avb=document.getElementById('incAvBox'); var pic=u.avatar ? u.avatar : (u.photo ? u.photo : (u.avatarUrl ? u.avatarUrl : ''));
+        if(avb){ if(pic) avb.outerHTML='<img class="sero-inc-av" src="'+pic+'">'; }
+      }).catch(function(){});
       document.getElementById('incAcc').onclick=function(){ ans(f.k,f.d); };
-      document.getElementById('incDec').onclick=function(){ db.ref('voice_calls/'+f.k).update({status:'ended'}); box.remove(); };
+      document.getElementById('incDec').onclick=function(){ stopRingTone(); db.ref('voice_calls/'+f.k).update({status:'ended'}); box.remove(); };
     });
   }
   ui(); setInterval(ui,1000); inc();
